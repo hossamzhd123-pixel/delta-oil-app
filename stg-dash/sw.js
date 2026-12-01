@@ -1,7 +1,7 @@
 /* Delta Oil STAGING service worker. Cache only the launcher page and icons.
    Never touches script.google.com, Google sign-in, any other origin, or any non-GET request. */
 const CACHE='delta-stg-stg-dash-v2';
-const PRE=['./','./manifest.json','../12-icon-192.png','../13-icon-512.png','../5-maskable-512.png','../11-favicon-32.png','../12-icon-192.png','../13-icon-512.png'];
+const PRE=['./','./manifest.json','../12-icon-192.png','../13-icon-512.png','../maskable-512.png','../11-favicon-32.png','../12-icon-192.png','../13-icon-512.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>Promise.allSettled(PRE.map(u=>c.add(u)))))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE&&k.indexOf('delta-stg-stg-dash-')===0).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
