@@ -2,7 +2,7 @@
 // always goes to the network; the Firestore SDK handles its own offline queue.
 const SHELL = "delta-oil-courier-v2";
 const ASSETS = ["./", "index.html", "adapter.js", "shell.js", "config.js", "manifest.webmanifest",
-  "icons/icon-192.png", "icons/icon-512.png"];
+  "../12-icon-192.png", "../13-icon-512.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(SHELL).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
