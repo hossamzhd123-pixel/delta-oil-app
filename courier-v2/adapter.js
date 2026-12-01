@@ -1,0 +1,217 @@
+// courier-v2 adapter — replaces the Apps Script fetch transport in g.html.
+// The UI (index.html gate + generated shell.js) is byte-identical to the staging
+// courier app; only this layer changes:
+//   identity : GIS credential -> Firebase Auth (session100). The {s,e} return
+//              contract and the gate's localStorage keys ('gs','em','ent') are kept.
+//   reads    : myVisits()/state come from Firestore change-listeners, so the UI's
+//              30-second refresh costs Firestore reads only when data actually
+//              changed (free-tier-safe for 80 couriers).
+//   writes   : every mutation (result, noresult69, cash77, pkg79, pin76,
+//              setCustomerType65, tripAction, altreq70, feedback68, closeDay86,
+//              praiseOnce86, route preview/commit, entry85) is proxied through the
+//              courier Apps Script endpoint (window.GAS_ENDPOINT -> PwaGateway.gs),
+//              which verifies the Firebase ID token and forwards to the existing
+//              receiver over the existing HMAC link. All validation, tier checks,
+//              photo storage and sheet writes keep running in the proven code path,
+//              and each write returns the receiver's own state object for render().
+//   offline  : reads are served from the Firestore persistent cache; writes need
+//              network, exactly like the old app (which had no offline writes).
+(function () {
+  "use strict";
+
+  // ---- photo helper used by the shell's inline code: pic92(file) -> {type, data}.
+  // Images compressed to <=1280px JPEG q0.7; PDF passed through with the same 3MB
+  // guard and Arabic message as the current app. ----
+  window.pic92 = function (file) {
+    return new Promise(function (resolve, reject) {
+      if (file.type === "application/pdf") {
+        if (file.size > 3145728) { reject(new Error("ملف الـ PDF أكبر من 3MB. اضغط صورة أو ارفع PDF حتى 3MB.")); return; }
+        const r = new FileReader();
+        r.onload = function () { resolve({ type: "application/pdf", data: String(r.result).split(",")[1] }); };
+        r.onerror = reject;
+        r.readAsDataURL(file);
+        return;
+      }
+      const img = new Image();
+      img.onload = function () {
+        const scale = Math.min(1, 1280 / Math.max(img.width, img.height));
+        const c = document.createElement("canvas");
+        c.width = Math.round(img.width * scale);
+        c.height = Math.round(img.height * scale);
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(img.src);
+        resolve({ type: "image/jpeg", data: c.toDataURL("image/jpeg", 0.7).split(",")[1] });
+      };
+      img.onerror = reject;
+      img.src = URL.createObjectURL(file);
+    });
+  };
+
+  const ready = (async function () {
+    const [{ initializeApp }, authMod, fsMod] = await Promise.all([
+      import("https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js"),
+      import("https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js"),
+      import("https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js")
+    ]);
+    const app = initializeApp(window.FIREBASE_CONFIG);
+    const auth = authMod.getAuth(app);
+    const db = fsMod.initializeFirestore(app, {
+      localCache: fsMod.persistentLocalCache({ tabManager: fsMod.persistentMultipleTabManager() })
+    });
+
+    let me = null;             // { email, doc } courier record
+    let stateCache = null;     // latest pushed state object for this courier
+    let listenersStarted = false;
+    let resolveFirst = null;   // resolves on the first visits snapshot
+    let closedDay = "", closedUntil = 0; // 60s local filter after closeDay86 (mirrors old server behavior)
+
+    async function loginEmail() {
+      await auth.authStateReady();
+      const u = auth.currentUser;
+      if (!u) throw new Error("token");
+      let email = (u.email || "").toLowerCase();
+      if (!email) { // phone+code (custom token) path: email rides in the token claims
+        const tok = await u.getIdTokenResult();
+        email = String(tok.claims.email || "").toLowerCase();
+      }
+      if (!email) throw new Error("token");
+      return email;
+    }
+
+    async function courierDoc() {
+      const email = await loginEmail();
+      if (me && me.email === email) return me;
+      const snap = await fsMod.getDoc(fsMod.doc(db, "couriers", email));
+      if (!snap.exists() || snap.data().active === false) throw new Error("This Google account is not an authorized courier.");
+      me = { email: email, doc: snap.data() };
+      return me;
+    }
+
+    function startListeners(email) {
+      if (listenersStarted) return;
+      listenersStarted = true;
+      // One doc per courier holds the EXACT state object the old receiver/list
+      // pipeline produced (pushed by FirestorePush.gs), so the shell renders
+      // byte-identical data: visits rows, trips, pkgTypes, pkg/cash/settle maps.
+      fsMod.onSnapshot(fsMod.doc(db, "states", email), function (d) {
+        if (d.exists() && d.data().json) {
+          try { stateCache = JSON.parse(d.data().json); } catch (e) {}
+        }
+        if (resolveFirst) { resolveFirst(); resolveFirst = null; }
+      }, function () { if (resolveFirst) { resolveFirst(); resolveFirst = null; } });
+    }
+
+    // 60-70s local filter after closeDay86, mirroring the old server-side
+    // closeFilter86_ (clears the day's visits and trips until the next list).
+    function state() {
+      const s = stateCache || { visits: [], trips: [] };
+      if (closedDay && Date.now() < closedUntil) {
+        const out = Object.assign({}, s);
+        out.visits = (s.visits || []).filter(function (v) { return String(v[1]).slice(0, 10) !== closedDay; });
+        out.trips = (s.trips || []).filter(function (t) { return !t || String(t.date || "").slice(0, 10) !== closedDay; });
+        out.email = me.email;
+        return out;
+      }
+      return Object.assign({ email: me.email }, s);
+    }
+
+    // ---- write path: verified proxy through the Apps Script gateway ----
+    async function proxy(fn, args) {
+      const u = auth.currentUser;
+      if (!u) throw new Error("token");
+      const idToken = await u.getIdToken();
+      const res = await fetch(window.GAS_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" }, // simple request: no CORS preflight
+        body: JSON.stringify({ action: "proxy", idToken: idToken, fn: fn, args: args || [] })
+      });
+      let j = null;
+      try { j = await res.json(); } catch (e) {}
+      if (!j || j.ok !== true) throw new Error((j && j.error) || "E");
+      return j.r;
+    }
+
+    const api = {
+      // ---- gate surface (index.html) ----
+      async session100(credential) {
+        if (!credential) throw new Error("token");
+        const cred = authMod.GoogleAuthProvider.credential(credential);
+        const r = await authMod.signInWithCredential(auth, cred);
+        await courierDoc(); // throws "not an authorized courier" before any UI opens
+        return { s: await r.user.getIdToken(), e: r.user.email || "" };
+      },
+      // iOS standalone fallback: phone + code (code set by Hossam) -> custom token.
+      async sessionCode(phone, code) {
+        const res = await fetch(window.GAS_ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "customToken", phone: String(phone || ""), code: String(code || "") })
+        });
+        let j = null;
+        try { j = await res.json(); } catch (e) {}
+        if (!j || !j.ok) throw new Error("bad_credentials");
+        const r = await authMod.signInWithCustomToken(auth, j.token);
+        await courierDoc();
+        return { s: await r.user.getIdToken(), e: (r.user.email || (await loginEmail())) };
+      },
+      async appHtml85() {
+        await courierDoc(); // gate: same denied behavior as the Apps Script gate
+        return window.SHELL_HTML;
+      },
+      async entry85(name, phone) {
+        try { return await proxy("entry85", [name, phone]); }
+        catch (e) { return { ok: false }; }
+      },
+
+      // ---- shell data surface ----
+      async myVisits() {
+        const m = await courierDoc();
+        startListeners(m.email);
+        if (stateCache === null) {
+          await new Promise(function (res) { resolveFirst = res; });
+        }
+        return state();
+      },
+
+      // writes: all proxied; the receiver's own response (state or result object)
+      // is handed to the shell's success handler unchanged.
+      async result(x) { return proxy("result", [x]); },
+      async noresult69(x) { return proxy("noresult69", [x]); },
+      async feedback68(x) { return proxy("feedback68", [x]); },
+      async pin76(x) { return proxy("pin76", [x]); },
+      async cash77(x) { return proxy("cash77", [x]); },
+      async pkg79(x) { return proxy("pkg79", [x]); },
+      async setCustomerType65(x) { return proxy("setCustomerType65", [x]); },
+      async altreq70(x) { return proxy("altreq70", [x]); },
+      async tripAction(x) { return proxy("tripAction", [x]); },
+      async myRoutePreview24(x) { return proxy("myRoutePreview24", [x]); },
+      async myRouteCommit24(x) { return proxy("myRouteCommit24", [x]); },
+
+      async closeDay86(day) {
+        try {
+          const r = await proxy("closeDay86", [day]);
+          if (r && r.ok) { closedDay = day; closedUntil = Date.now() + 70000; } // screen clears after a minute, as before
+          return r;
+        } catch (e) {
+          return { ok: false, error: String((e && e.message) || e) };
+        }
+      },
+      async praiseOnce86(day) {
+        try { return (await proxy("praiseOnce86", [day])) === true; }
+        catch (e) { return false; }
+      }
+    };
+
+    return async function (fn, args) {
+      if (typeof window.SHELL_HTML !== "string") await new Promise(function (res) {
+        const t = setInterval(function () { if (typeof window.SHELL_HTML === "string") { clearInterval(t); res(); } }, 30);
+      });
+      if (!api[fn]) throw new Error("E");
+      return api[fn].apply(null, args || []);
+    };
+  })();
+
+  window.__rpc = function (fn, args) {
+    return ready.then(function (call) { return call(fn, args); });
+  };
+})();
