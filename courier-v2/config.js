@@ -1,4 +1,4 @@
-// Deploy-time config. FILL_AT_DEPLOY: values come from the Firebase console
+// Deploy-time config. Values come from the Firebase console
 // (project delta-oil-courier-login -> Project settings -> Your web app) and the
 // STAGING courier Apps Script web app URL (PwaGateway: proxy + custom-token endpoint).
 window.FIREBASE_CONFIG = {
@@ -8,4 +8,4 @@ window.FIREBASE_CONFIG = {
   appId: "1:751702780268:web:69390168f55dc00c5b2b49"
 };
 // STAGING first; FINAL gets its own value only after staging tests pass.
-window.GAS_ENDPOINT = "FILL_AT_DEPLOY_STAGING_APPS_SCRIPT_EXEC_URL";
+window.GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbzZ4zvyf-3afWjtZSLZM-dGD42xaiEtyOhq1c3-oE4leBa7Oiz3-lFuZQEM6I1RIZ8/exec";
