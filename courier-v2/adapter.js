@@ -116,19 +116,78 @@
     }
 
     // ---- write path: verified proxy through the Apps Script gateway ----
-    async function proxy(fn, args) {
+    // Write fns get a per-action request id (rid). The gateway dedupes by rid,
+    // so retrying the SAME rid after a network/BUSY failure can never re-run
+    // the write. While retrying, a small "قيد الإرسال…" banner shows.
+    const RID_FNS = { result: 1, noresult69: 1, feedback68: 1, cash77: 1, pkg79: 1, setCustomerType65: 1, altreq70: 1, tripAction: 1, pin76: 1 };
+
+    function newRid() {
+      const c = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+      const a = new Uint8Array(24);
+      if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(a);
+      else for (let i = 0; i < a.length; i++) a[i] = Math.floor(Math.random() * 256);
+      let s = "";
+      for (let i = 0; i < a.length; i++) s += c[a[i] & 63];
+      return s;
+    }
+
+    let sendBanner = null;
+    function showSending(on) {
+      if (on) {
+        if (!sendBanner) {
+          sendBanner = document.createElement("div");
+          sendBanner.style.cssText = "position:fixed;bottom:12px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:6px 14px;border-radius:16px;font-size:13px;z-index:9999;";
+          sendBanner.textContent = "قيد الإرسال…";
+          document.body.appendChild(sendBanner);
+        }
+        sendBanner.style.display = "block";
+      } else if (sendBanner) sendBanner.style.display = "none";
+    }
+
+    async function proxyOnce(fn, args, rid) {
       const u = auth.currentUser;
       if (!u) throw new Error("token");
       const idToken = await u.getIdToken();
+      const body = { action: "proxy", idToken: idToken, fn: fn, args: args || [] };
+      if (rid) body.rid = rid;
       const res = await fetch(window.GAS_ENDPOINT, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" }, // simple request: no CORS preflight
-        body: JSON.stringify({ action: "proxy", idToken: idToken, fn: fn, args: args || [] })
+        body: JSON.stringify(body)
       });
       let j = null;
       try { j = await res.json(); } catch (e) {}
-      if (!j || j.ok !== true) throw new Error((j && j.error) || "E");
-      return j.r;
+      return j;
+    }
+
+    async function proxy(fn, args) {
+      if (!RID_FNS[fn]) { // exact old behavior for reads and non-rid calls
+        const j = await proxyOnce(fn, args, null);
+        if (!j || j.ok !== true) throw new Error((j && j.error) || "E");
+        return j.r;
+      }
+      const rid = newRid();
+      const deadline = Date.now() + 5 * 60 * 1000;
+      for (;;) {
+        let j = null, transient = false;
+        try { j = await proxyOnce(fn, args, rid); }
+        catch (e) { if (e && e.message === "token") throw e; transient = true; }
+        if (!transient && !j) transient = true; // non-JSON / truncated response
+        if (!transient && j && j.ok !== true && j.error === "BUSY") transient = true;
+        if (transient) {
+          if (Date.now() > deadline) { showSending(false); throw new Error("E"); }
+          showSending(true);
+          await new Promise(function (r) { setTimeout(r, 6000 + Math.floor(Math.random() * 9000)); });
+          continue;
+        }
+        showSending(false);
+        if (j.ok === true) {
+          if (j.dup === true && (j.r === null || j.r === undefined)) return state(); // already applied: show current list
+          return j.r;
+        }
+        if (j.error === "UNSURE") throw new Error("قد يكون الطلب وصل. راجع القائمة قبل إعادة الإرسال.");
+        throw new Error((j && j.error) || "E");
+      }
     }
 
     const api = {
