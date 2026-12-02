@@ -208,7 +208,7 @@
         });
         let j = null;
         try { j = await res.json(); } catch (e) {}
-        if (!j || !j.ok) throw new Error("bad_credentials");
+        if (!j || !j.ok) throw new Error(j && j.error === "locked" ? "locked" : "bad_credentials");
         const r = await authMod.signInWithCustomToken(auth, j.token);
         await courierDoc();
         return { s: await r.user.getIdToken(), e: (r.user.email || (await loginEmail())) };
