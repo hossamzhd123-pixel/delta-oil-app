@@ -1,3 +1,33 @@
+// leads128: adds the leads tab to the courier shell (staging trial)
+(function(){
+var tries=0;
+var t=setInterval(function(){
+  tries++;
+  if(window.__leads128||tries>1200){clearInterval(t);return}
+  var H=window.SHELL_HTML||'';
+  if(!H||H.indexOf("const TABS=")<0)return;
+  if(H.indexOf('الليدز')>=0){window.__leads128=1;clearInterval(t);return}
+  try{
+  var F=''
+  +'var LURL128="https://script.google.com/macros/s/AKfycbxQFOs-3DqfDI_YoFfEYD1DyNFch2Vawzub5lybYmOTggoW1Lkp7rvf-VnpUa6cbmzsSg/exec";'
+  +'function l128cred(){try{return JSON.parse(sessionStorage.getItem("l128cred")||"null")}catch(e){return null}}'
+  +'function l128set(p,c){try{sessionStorage.setItem("l128cred",JSON.stringify({phone:p,code:c}))}catch(e){}}'
+  +'function l128clear(){try{sessionStorage.removeItem("l128cred")}catch(e){}}'
+  +'function lj77_(a,x,cb){var cr=l128cred()||{phone:"",code:""};var id="lj"+Math.random().toString(36).slice(2);window[id]=function(d){try{delete window[id]}catch(e){};cb(d)};var s=document.createElement("script");s.src=LURL128+"?leadsApi=1&action="+a+x+"&phone="+encodeURIComponent(cr.phone)+"&code="+encodeURIComponent(cr.code)+"&callback="+id;s.onerror=function(){cb({ok:false,error:"net"})};document.body.appendChild(s)}'
+  +'function l128login_(sec,rl){var old=document.getElementById("l128in");if(old)old.remove();var box=h("div",undefined,sec);box.id="l128in";box.className="card77";h("h3","دخول الليدز",box);var m=h("p","اكتب رقمك والكود اللي وصلك",box);m.style.color="#6b7280";var ph=document.createElement("input");ph.placeholder="رقم الموبايل";ph.type="tel";ph.style.cssText="display:block;width:100%;box-sizing:border-box;margin:6px 0;padding:10px;font:16px Arial";box.append(ph);var cd=document.createElement("input");cd.placeholder="الكود (٦ أرقام)";cd.inputMode="numeric";cd.maxLength=6;cd.style.cssText=ph.style.cssText;box.append(cd);var b=h("button","دخول",box);b.type="button";b.onclick=function(){var p=ph.value.trim(),c=cd.value.trim();if(!p||!c){m.textContent="لازم الرقم والكود";return}b.disabled=true;m.textContent="جارٍ التحقق";l128set(p,c);lj77_("today","",function(d){if(d&&d.ok===true){l128set(p,c);box.remove();rl()}else{b.disabled=false;l128clear();m.textContent=(d&&d.error==="locked")?"تم القفل بعد محاولات خطأ. جرّب بعد ١٥ دقيقة.":"الرقم أو الكود غلط."}})};}'
+  +'function leadsCard77_(box,L,cu,rl){var c=h("div",undefined,box);c.className="card77";h("h3",L.name,c);var m=h("p",L.category+" · "+(L.phoneKind==="mobile"?"موبايل":"أرضي"),c);m.style.color="#6b7280";var a=document.createElement("a");a.href="tel:"+L.phone;a.textContent="اتصل "+L.phone;a.style.cssText="display:block;font-weight:700;margin:6px 0";c.append(a);var q=h("p","محاولات: "+L.attempts+" · "+L.zone,c);q.style.color="#6b7280";var n=document.createElement("input");n.placeholder="ملاحظة";c.append(n);var o=[["no answer","لم يرد"],["wrong number","رقم غلط"],["interested","مهتم"],["not interested","غير مهتم"],["wants to start","عايز يبدأ"]];var r=h("div",undefined,c);r.className="grid77";o.forEach(function(t){var b=h("button",t[1],r);b.type="button";b.onclick=function(){b.disabled=true;lj77_("outcome","&leadId="+encodeURIComponent(L.id)+"&outcome="+encodeURIComponent(t[0])+"&note="+encodeURIComponent(n.value||""),function(d){if(!d||d.ok===false){b.disabled=false;if(d&&(d.error==="bad_credentials"||d.error==="locked"||d.error==="credentials required")){l128clear();rl()}else alert("خطأ: "+((d&&d.error)||""));return}rl()})}})}'
+  +'function buildLeads77(s,main){if(main.querySelector("#leads77"))return;var sec=h("section",undefined,main);sec.id="leads77";var hd=h("div",undefined,sec);hd.className="card77";h("h2","ليدز النهاردة",hd);var st=h("p","جارٍ التحميل",hd);st.style.color="#6b7280";var bx=h("div",undefined,sec);var ld=function(){st.textContent="جارٍ التحميل";if(!l128cred()){st.textContent="";l128login_(sec,ld);return}lj77_("today","",function(d){bx.textContent="";if(!d||d.ok===false){if(d&&(d.error==="bad_credentials"||d.error==="locked"||d.error==="credentials required")){st.textContent="";l128clear();l128login_(sec,ld);return}st.textContent="تعذر التحميل: "+((d&&d.error)||"خطأ");return}st.textContent="مسموح النهاردة "+d.perDay+" · اتسجل "+d.usedToday+" · فاضل "+d.slots;if(!d.leads||!d.leads.length){h("p","مفيش ليدز متبقية النهاردة.",bx);return}d.leads.forEach(function(L){leadsCard77_(bx,L,d.courier,ld)})})};ld()}';
+  H=H.replace("const TABS=[['home','الرئيسية'],['route','خط السير'],['report','الكشف'],['menu','القائمة']];","const TABS=[['home','الرئيسية'],['route','خط السير'],['report','الكشف'],['leads','الليدز'],['menu','القائمة']];");
+  H=H.replace("const IC={home:","const IC={leads:'M4 5h16v11H8l-4 4z',home:");
+  H=H.replace("else if(n.id==='menu77')g='menu';","else if(n.id==='menu77')g='menu';else if(n.id==='leads77')g='leads';");
+  H=H.replace("else if(g==='menu')show=tab77==='menu';","else if(g==='menu')show=tab77==='menu';else if(g==='leads')show=tab77==='leads';");
+  H=H.replace("buildReport(s,main);buildMenu(s,main)","buildReport(s,main);buildMenu(s,main);buildLeads77(s,main)");
+  H=H.replace("function buildHome(s,root)",F+";function buildHome(s,root)");
+  window.SHELL_HTML=H;window.__leads128=1;clearInterval(t);
+  }catch(e){window.__leads128=0}
+},50);
+})();
+
 // courier-v2 adapter — replaces the Apps Script fetch transport in g.html.
 // The UI (index.html gate + generated shell.js) is byte-identical to the staging
 // courier app; only this layer changes:
