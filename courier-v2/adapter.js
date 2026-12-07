@@ -17,7 +17,7 @@ var t=setInterval(function(){
   H=H.replace("else if(n.id==='menu77')g='menu';","else if(n.id==='menu77')g='menu';else if(n.id==='leads77')g='leads';");
   H=H.replace("else if(g==='menu')show=tab77==='menu';","else if(g==='menu')show=tab77==='menu';else if(g==='leads')show=tab77==='leads';");
   H=H.replace("buildReport(s,main);buildMenu(s,main)","buildReport(s,main);buildMenu(s,main);buildLeads77(s,main)");
-  H=H.replace("function buildHome(s,main)",F+";function buildHome(s,main)");
+  H=H.replace("function buildHome(s,root)",F+";function buildHome(s,root)");
   window.SHELL_HTML=H;window.__leads128=1;clearInterval(t);
   }catch(e){window.__leads128=0}
 },50);
