@@ -9,7 +9,7 @@ var t=setInterval(function(){
   if(H.indexOf('الليدز')>=0){window.__leads128=1;clearInterval(t);return}
   try{
   var F=''
-  +'var LURL128="https://script.google.com/macros/s/AKfycbzhp-dhmL2w4KRMQxLdPk5d7glUlJ8ObEOYBUXx2nLNYEBJ-dbviw93h0xI3w3O5ih3/exec";'
+  +'var LURL128="https://script.google.com/macros/s/AKfycbxQFOs-3DqfDI_YoFfEYD1DyNFch2Vawzub5lybYmOTggoW1Lkp7rvf-VnpUa6cbmzsSg/exec";'
   +'function l128cred(){try{return JSON.parse(sessionStorage.getItem("l128cred")||"null")}catch(e){return null}}'
   +'function l128set(p,c){try{sessionStorage.setItem("l128cred",JSON.stringify({phone:p,code:c}))}catch(e){}}'
   +'function l128clear(){try{sessionStorage.removeItem("l128cred")}catch(e){}}'
