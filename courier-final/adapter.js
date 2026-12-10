@@ -140,9 +140,12 @@ var t=setInterval(function(){
         out.visits = (s.visits || []).filter(function (v) { return String(v[1]).slice(0, 10) !== closedDay; });
         out.trips = (s.trips || []).filter(function (t) { return !t || String(t.date || "").slice(0, 10) !== closedDay; });
         out.email = me.email;
+        if (!out.courier && me && me.doc && me.doc.name) out.courier = me.doc.name;
         return out;
       }
-      return Object.assign({ email: me.email }, s);
+      const out2 = Object.assign({ email: me.email }, s);
+      if (!out2.courier && me && me.doc && me.doc.name) out2.courier = me.doc.name;
+      return out2;
     }
 
     // ---- write path: verified proxy through the Apps Script gateway ----
@@ -240,8 +243,8 @@ var t=setInterval(function(){
         try { j = await res.json(); } catch (e) {}
         if (!j || !j.ok) throw new Error(j && j.error === "locked" ? "locked" : "bad_credentials");
         const r = await authMod.signInWithCustomToken(auth, j.token);
-        await courierDoc();
-        return { s: await r.user.getIdToken(), e: (r.user.email || (await loginEmail())) };
+        const meD = await courierDoc();
+        return { s: await r.user.getIdToken(), e: (r.user.email || (await loginEmail())), n: (meD && meD.doc && meD.doc.name) || '' };
       },
       async appHtml85() {
         await courierDoc(); // gate: same denied behavior as the Apps Script gate
