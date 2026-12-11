@@ -14,9 +14,9 @@ var t=setInterval(function(){
   +'function l128set(p,c){try{sessionStorage.setItem("l128cred",JSON.stringify({phone:p,code:c}))}catch(e){}}'
   +'function l128clear(){try{sessionStorage.removeItem("l128cred")}catch(e){}}'
   +'function lj77_(a,x,cb){var cr=l128cred()||{phone:"",code:""};var id="lj"+Math.random().toString(36).slice(2);window[id]=function(d){try{delete window[id]}catch(e){};cb(d)};var s=document.createElement("script");s.src=LURL128+"?leadsApi=1&action="+a+x+"&phone="+encodeURIComponent(cr.phone)+"&code="+encodeURIComponent(cr.code)+"&callback="+id;s.onerror=function(){cb({ok:false,error:"net"})};document.body.appendChild(s)}'
-  +'function l128login_(sec,rl){var old=document.getElementById("l128in");if(old)old.remove();var box=h("div",undefined,sec);box.id="l128in";box.className="card77";h("h3","دخول الليدز",box);var m=h("p","اكتب رقمك والكود اللي وصلك",box);m.style.color="#6b7280";var ph=document.createElement("input");ph.placeholder="رقم الموبايل";ph.type="tel";ph.style.cssText="display:block;width:100%;box-sizing:border-box;margin:6px 0;padding:10px;font:16px Arial";box.append(ph);var cd=document.createElement("input");cd.placeholder="الكود (٦ أرقام)";cd.inputMode="numeric";cd.maxLength=6;cd.style.cssText=ph.style.cssText;box.append(cd);var b=h("button","دخول",box);b.type="button";b.onclick=function(){var p=ph.value.trim(),c=cd.value.trim();if(!p||!c){m.textContent="لازم الرقم والكود";return}b.disabled=true;m.textContent="جارٍ التحقق";l128set(p,c);lj77_("today","",function(d){if(d&&d.ok===true){l128set(p,c);box.remove();rl()}else{b.disabled=false;l128clear();m.textContent=(d&&d.error==="locked")?"تم القفل بعد محاولات خطأ. جرّب بعد ١٥ دقيقة.":"الرقم أو الكود غلط."}})};}'
-  +'function leadsCard77_(box,L,cu,rl){var c=h("div",undefined,box);c.className="card77";h("h3",L.name,c);var m=h("p",L.category+" · "+(L.phoneKind==="mobile"?"موبايل":"أرضي"),c);m.style.color="#6b7280";var a=document.createElement("a");a.href="tel:"+L.phone;a.textContent="اتصل "+L.phone;a.style.cssText="display:block;font-weight:700;margin:6px 0";c.append(a);var q=h("p","محاولات: "+L.attempts+" · "+L.zone,c);q.style.color="#6b7280";var n=document.createElement("input");n.placeholder="ملاحظة";c.append(n);var o=[["no answer","لم يرد"],["wrong number","رقم غلط"],["interested","مهتم"],["not interested","غير مهتم"],["wants to start","عايز يبدأ"]];var r=h("div",undefined,c);r.className="grid77";o.forEach(function(t){var b=h("button",t[1],r);b.type="button";b.onclick=function(){b.disabled=true;lj77_("outcome","&leadId="+encodeURIComponent(L.id)+"&outcome="+encodeURIComponent(t[0])+"&note="+encodeURIComponent(n.value||""),function(d){if(!d||d.ok===false){b.disabled=false;if(d&&(d.error==="bad_credentials"||d.error==="locked"||d.error==="credentials required")){l128clear();rl()}else alert("خطأ: "+((d&&d.error)||""));return}rl()})}})}'
-  +'function buildLeads77(s,main){if(main.querySelector("#leads77"))return;var sec=h("section",undefined,main);sec.id="leads77";var hd=h("div",undefined,sec);hd.className="card77";h("h2","ليدز النهاردة",hd);var st=h("p","جارٍ التحميل",hd);st.style.color="#6b7280";var bx=h("div",undefined,sec);var ld=function(){st.textContent="جارٍ التحميل";if(!l128cred()){st.textContent="";l128login_(sec,ld);return}lj77_("today","",function(d){bx.textContent="";if(!d||d.ok===false){if(d&&(d.error==="bad_credentials"||d.error==="locked"||d.error==="credentials required")){st.textContent="";l128clear();l128login_(sec,ld);return}st.textContent="تعذر التحميل: "+((d&&d.error)||"خطأ");return}st.textContent="مسموح النهاردة "+d.perDay+" · اتسجل "+d.usedToday+" · فاضل "+d.slots;if(!d.leads||!d.leads.length){h("p","مفيش ليدز متبقية النهاردة.",bx);return}d.leads.forEach(function(L){leadsCard77_(bx,L,d.courier,ld)})})};ld()}';
+  +'function l128login_(sec,rl){var old=document.getElementById("l128in");if(old)old.remove();var box=h("div",undefined,sec);box.id="l128in";box.className="card77";h("h3","دخول الليدز",box);var m=h("p","اكتب رقمك والكود اللي وصلك",box);m.style.color="#6b7280";var ph=document.createElement("input");ph.placeholder="رقم الموبايل";ph.type="tel";ph.style.cssText="display:block;width:100%;box-sizing:border-box;margin:6px 0;padding:10px;font:16px Arial";box.append(ph);var cd=document.createElement("input");cd.placeholder="الكود (٦ أرقام)";cd.inputMode="numeric";cd.maxLength=6;cd.style.cssText=ph.style.cssText;box.append(cd);var b=h("button","دخول",box);b.type="button";b.onclick=function(){var p=ph.value.trim(),c=cd.value.trim();if(!p||!c){m.textContent="لازم الرقم والكود";return}b.disabled=true;m.textContent="جارٍ التحقق";l128set(p,c);var dn=false;var tm=setTimeout(function(){if(dn)return;dn=true;b.disabled=false;l128clear();m.textContent="تعذر التحقق. جرّب تاني."},12000);lj77_("today","",function(d){if(dn)return;dn=true;clearTimeout(tm);if(d&&d.ok===true){l128set(p,c);box.remove();rl()}else{b.disabled=false;l128clear();m.textContent=(d&&d.error==="locked")?"تم القفل بعد محاولات خطأ. جرّب بعد ١٥ دقيقة.":"الرقم أو الكود غلط."}})};}'
+  +'function leadsCard77_(box,L,cu,rl){var c=h("div",undefined,box);c.className="card77";h("h3",L.name,c);var m=h("p",L.category+" · "+(L.phoneKind==="mobile"?"موبايل":"أرضي"),c);m.style.color="#6b7280";var a=document.createElement("a");a.href="tel:"+L.phone;a.textContent="اتصل "+L.phone;a.style.cssText="display:block;font-weight:700;margin:6px 0";c.append(a);if(window.L128WA_&&L.wa){var wv=document.createElement("a");wv.href="https://wa.me/"+L.wa+"?text="+encodeURIComponent("السلام عليكم، أنا من دلتا أويل.");wv.target="_blank";wv.rel="noopener";wv.textContent="واتساب "+L.name;wv.style.cssText="display:block;font-weight:700;margin:6px 0;color:#1f7a3f";c.append(wv)}var q=h("p","محاولات: "+L.attempts+" · "+L.zone,c);q.style.color="#6b7280";var n=document.createElement("input");n.placeholder="ملاحظة";c.append(n);var o=[["no answer","لم يرد"],["wrong number","رقم غلط"],["interested","مهتم"],["not interested","غير مهتم"],["wants to start","عايز يبدأ"]];var r=h("div",undefined,c);r.className="grid77";o.forEach(function(t){var b=h("button",t[1],r);b.type="button";b.onclick=function(){b.disabled=true;lj77_("outcome","&leadId="+encodeURIComponent(L.id)+"&outcome="+encodeURIComponent(t[0])+"&note="+encodeURIComponent(n.value||""),function(d){if(!d||d.ok===false){b.disabled=false;if(d&&(d.error==="bad_credentials"||d.error==="locked"||d.error==="credentials required")){l128clear();rl()}else alert("خطأ: "+((d&&d.error)||""));return}rl()})}})}'
+  +'function buildLeads77(s,main){if(main.querySelector("#leads77"))return;var sec=h("section",undefined,main);sec.id="leads77";var hd=h("div",undefined,sec);hd.className="card77";h("h2","ليدز النهاردة",hd);var st=h("p","جارٍ التحميل",hd);st.style.color="#6b7280";var bx=h("div",undefined,sec);var ld=function(){st.textContent="جارٍ التحميل";if(!l128cred()){st.textContent="";l128login_(sec,ld);return}lj77_("today","",function(d){bx.textContent="";if(!d||d.ok===false){if(d&&(d.error==="bad_credentials"||d.error==="locked"||d.error==="credentials required")){st.textContent="";l128clear();l128login_(sec,ld);return}st.textContent="تعذر التحميل: "+((d&&d.error)||"خطأ");return}st.textContent="مسموح النهاردة "+d.perDay+" · اتسجل "+d.usedToday+" · فاضل "+d.slots;window.L128WA_=d.wa||"";if(d.wa){var wl=document.createElement("a");wl.href="https://wa.me/"+d.wa;wl.target="_blank";wl.rel="noopener";wl.textContent="واتساب دلتا: "+d.wa;wl.style.cssText="display:inline-block;margin-top:4px;font-weight:700;color:#1f7a3f";hd.append(wl)}if(!d.leads||!d.leads.length){h("p","مفيش ليدز متبقية النهاردة.",bx);return}d.leads.forEach(function(L){leadsCard77_(bx,L,d.courier,ld)})})};ld()}';
   H=H.replace("const TABS=[['home','الرئيسية'],['route','خط السير'],['report','الكشف'],['menu','القائمة']];","const TABS=[['home','الرئيسية'],['route','خط السير'],['report','الكشف'],['leads','الليدز'],['menu','القائمة']];");
   H=H.replace("const IC={home:","const IC={leads:'M4 5h16v11H8l-4 4z',home:");
   H=H.replace("else if(n.id==='menu77')g='menu';","else if(n.id==='menu77')g='menu';else if(n.id==='leads77')g='leads';");
@@ -140,16 +140,19 @@ var t=setInterval(function(){
         out.visits = (s.visits || []).filter(function (v) { return String(v[1]).slice(0, 10) !== closedDay; });
         out.trips = (s.trips || []).filter(function (t) { return !t || String(t.date || "").slice(0, 10) !== closedDay; });
         out.email = me.email;
+        if (!out.courier && me && me.doc && me.doc.name) out.courier = me.doc.name;
         return out;
       }
-      return Object.assign({ email: me.email }, s);
+      const out2 = Object.assign({ email: me.email }, s);
+      if (!out2.courier && me && me.doc && me.doc.name) out2.courier = me.doc.name;
+      return out2;
     }
 
     // ---- write path: verified proxy through the Apps Script gateway ----
     // Write fns get a per-action request id (rid). The gateway dedupes by rid,
     // so retrying the SAME rid after a network/BUSY failure can never re-run
     // the write. While retrying, a small "قيد الإرسال…" banner shows.
-    const RID_FNS = { result: 1, noresult69: 1, feedback68: 1, cash77: 1, pkg79: 1, setCustomerType65: 1, altreq70: 1, tripAction: 1, pin76: 1 };
+    const RID_FNS = { result: 1, noresult69: 1, feedback68: 1, cash77: 1, pkg79: 1, setCustomerType65: 1, altreq70: 1, tripAction: 1, pin76: 1, c140: 1 };
 
     function newRid() {
       const c = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
@@ -240,8 +243,8 @@ var t=setInterval(function(){
         try { j = await res.json(); } catch (e) {}
         if (!j || !j.ok) throw new Error(j && j.error === "locked" ? "locked" : "bad_credentials");
         const r = await authMod.signInWithCustomToken(auth, j.token);
-        await courierDoc();
-        return { s: await r.user.getIdToken(), e: (r.user.email || (await loginEmail())) };
+        const meD = await courierDoc();
+        return { s: await r.user.getIdToken(), e: (r.user.email || (await loginEmail())), n: (meD && meD.doc && meD.doc.name) || '' };
       },
       async appHtml85() {
         await courierDoc(); // gate: same denied behavior as the Apps Script gate
@@ -257,9 +260,15 @@ var t=setInterval(function(){
         const m = await courierDoc();
         startListeners(m.email);
         if (stateCache === null) {
-          await new Promise(function (res) { resolveFirst = res; });
+          // first snapshot, or nothing cached and no network: do not hang the UI
+          await new Promise(function (res) {
+            resolveFirst = res;
+            setTimeout(function () { try { res(); } catch (e) {} }, 8000);
+          });
         }
-        return state();
+        const st = state();
+        if (stateCache === null) st.noCache = true;   // shell shows a connection message, not "no visits"
+        return st;
       },
 
       // writes: all proxied; the receiver's own response (state or result object)
@@ -273,6 +282,8 @@ var t=setInterval(function(){
       async setCustomerType65(x) { return proxy("setCustomerType65", [x]); },
       async altreq70(x) { return proxy("altreq70", [x]); },
       async tripAction(x) { return proxy("tripAction", [x]); },
+      async c140info() { return proxy("c140info", []); },
+      async c140(x) { return proxy("c140", [x]); },
       async myRoutePreview24(x) { return proxy("myRoutePreview24", [x]); },
       async myRouteCommit24(x) { return proxy("myRouteCommit24", [x]); },
 
