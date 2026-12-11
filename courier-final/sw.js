@@ -1,6 +1,6 @@
 // App-shell cache only. Firestore/Auth traffic (googleapis, firestore, securetoken)
 // always goes to the network; the Firestore SDK handles its own offline queue.
-const SHELL = "delta-oil-courier-final-r8";
+const SHELL = "delta-oil-courier-final-r9";
 const ASSETS = ["./", "index.html", "adapter.js", "shell.js", "config.js", "manifest.webmanifest",
   "../12-icon-192.png", "../13-icon-512.png"];
 
@@ -11,7 +11,7 @@ self.addEventListener("install", (e) => {
 self.addEventListener("activate", (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== SHELL).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.indexOf("delta-oil-courier-final-") === 0 && k !== SHELL).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });

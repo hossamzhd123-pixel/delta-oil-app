@@ -340,5 +340,3 @@ var t=setInterval(function(){
   };
 })();
 
-// Patch: FINAL build - WhatsApp confirm links must point to courier-final, not stg-courier.
-;(function(){var n=0;var t=setInterval(function(){if(window.waMsg96){clearInterval(t);var _w=window.waMsg96;window.waMsg96=function(v){return String(_w(v)).split('stg-courier').join('courier-final')}}if(++n>600)clearInterval(t)},300)})();
