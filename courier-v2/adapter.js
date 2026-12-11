@@ -177,6 +177,14 @@ var t=setInterval(function(){
       } else if (sendBanner) sendBanner.style.display = "none";
     }
 
+    function arOr(m) {
+      m = String(m || "");
+      if (/[\u0600-\u06FF]/.test(m)) return m;
+      try { if (typeof window.arErr86 === "function") return window.arErr86({ message: m }); } catch (e) {}
+      if (!m || m === "E") return "تعذر الاتصال بالسيرفر. جرّب تاني.";
+      return m;
+    }
+
     async function proxyOnce(fn, args, rid) {
       const u = auth.currentUser;
       if (!u) throw new Error("token");
@@ -196,7 +204,7 @@ var t=setInterval(function(){
     async function proxy(fn, args) {
       if (!RID_FNS[fn]) { // exact old behavior for reads and non-rid calls
         const j = await proxyOnce(fn, args, null);
-        if (!j || j.ok !== true) throw new Error((j && j.error) || "E");
+        if (!j || j.ok !== true) throw new Error(arOr((j && j.error) || "E"));
         return j.r;
       }
       const rid = newRid();
@@ -219,7 +227,7 @@ var t=setInterval(function(){
           return j.r;
         }
         if (j.error === "UNSURE") throw new Error("قد يكون الطلب وصل. راجع القائمة قبل إعادة الإرسال.");
-        throw new Error((j && j.error) || "E");
+        throw new Error(arOr((j && j.error) || "E"));
       }
     }
 
@@ -322,7 +330,7 @@ var t=setInterval(function(){
       if (typeof window.SHELL_HTML !== "string") await new Promise(function (res) {
         const t = setInterval(function () { if (typeof window.SHELL_HTML === "string") { clearInterval(t); res(); } }, 30);
       });
-      if (!api[fn]) throw new Error("E");
+      if (!api[fn]) throw new Error(arOr("E"));
       return api[fn].apply(null, args || []);
     };
   })();
