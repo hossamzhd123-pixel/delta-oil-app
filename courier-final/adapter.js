@@ -152,7 +152,7 @@ var t=setInterval(function(){
     // Write fns get a per-action request id (rid). The gateway dedupes by rid,
     // so retrying the SAME rid after a network/BUSY failure can never re-run
     // the write. While retrying, a small "قيد الإرسال…" banner shows.
-    const RID_FNS = { result: 1, noresult69: 1, feedback68: 1, cash77: 1, pkg79: 1, setCustomerType65: 1, altreq70: 1, tripAction: 1, pin76: 1 };
+    const RID_FNS = { result: 1, noresult69: 1, feedback68: 1, cash77: 1, pkg79: 1, setCustomerType65: 1, altreq70: 1, tripAction: 1, pin76: 1, c140: 1 };
 
     function newRid() {
       const c = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
@@ -177,6 +177,14 @@ var t=setInterval(function(){
       } else if (sendBanner) sendBanner.style.display = "none";
     }
 
+    function arOr(m) {
+      m = String(m || "");
+      if (/[\u0600-\u06FF]/.test(m)) return m;
+      try { if (typeof window.arErr86 === "function") return window.arErr86({ message: m }); } catch (e) {}
+      if (!m || m === "E") return "تعذر الاتصال بالسيرفر. جرّب تاني.";
+      return m;
+    }
+
     async function proxyOnce(fn, args, rid) {
       const u = auth.currentUser;
       if (!u) throw new Error("token");
@@ -196,7 +204,7 @@ var t=setInterval(function(){
     async function proxy(fn, args) {
       if (!RID_FNS[fn]) { // exact old behavior for reads and non-rid calls
         const j = await proxyOnce(fn, args, null);
-        if (!j || j.ok !== true) throw new Error((j && j.error) || "E");
+        if (!j || j.ok !== true) throw new Error(arOr((j && j.error) || "E"));
         return j.r;
       }
       const rid = newRid();
@@ -219,7 +227,7 @@ var t=setInterval(function(){
           return j.r;
         }
         if (j.error === "UNSURE") throw new Error("قد يكون الطلب وصل. راجع القائمة قبل إعادة الإرسال.");
-        throw new Error((j && j.error) || "E");
+        throw new Error(arOr((j && j.error) || "E"));
       }
     }
 
@@ -260,9 +268,31 @@ var t=setInterval(function(){
         const m = await courierDoc();
         startListeners(m.email);
         if (stateCache === null) {
-          await new Promise(function (res) { resolveFirst = res; });
+          // first snapshot, or nothing cached and no network: do not hang the UI
+          await new Promise(function (res) {
+            resolveFirst = res;
+            setTimeout(function () { try { res(); } catch (e) {} }, 4000);
+          });
         }
-        return state();
+        if (stateCache === null) {
+          // live snapshot did not arrive (listener blocked or signed-out token):
+          // fall back to the gateway so the courier still sees the real day.
+          try {
+            var fb = await proxy("c140info", []);
+            if (fb && fb.ok) {
+              stateCache = {
+                email: m.email, courier: fb.courier, courierId: fb.courierId,
+                dayClosed: !!fb.dayClosed, visits: fb.visits || [], trips: [],
+                pkgTypes: fb.pkgTypes, pkg: fb.pkg, cash: fb.cash, settle: fb.settle,
+                hub: fb.hub, routeDefaults: fb.routeDefaults, feedback: fb.feedback,
+                altRequests: fb.altRequests
+              };
+            }
+          } catch (e) {}
+        }
+        const st = state();
+        if (stateCache === null) st.noCache = true;   // shell shows a connection message, not "no visits"
+        return st;
       },
 
       // writes: all proxied; the receiver's own response (state or result object)
@@ -276,6 +306,8 @@ var t=setInterval(function(){
       async setCustomerType65(x) { return proxy("setCustomerType65", [x]); },
       async altreq70(x) { return proxy("altreq70", [x]); },
       async tripAction(x) { return proxy("tripAction", [x]); },
+      async c140info() { return proxy("c140info", []); },
+      async c140(x) { return proxy("c140", [x]); },
       async myRoutePreview24(x) { return proxy("myRoutePreview24", [x]); },
       async myRouteCommit24(x) { return proxy("myRouteCommit24", [x]); },
 
@@ -298,7 +330,7 @@ var t=setInterval(function(){
       if (typeof window.SHELL_HTML !== "string") await new Promise(function (res) {
         const t = setInterval(function () { if (typeof window.SHELL_HTML === "string") { clearInterval(t); res(); } }, 30);
       });
-      if (!api[fn]) throw new Error("E");
+      if (!api[fn]) throw new Error(arOr("E"));
       return api[fn].apply(null, args || []);
     };
   })();
