@@ -263,8 +263,24 @@ var t=setInterval(function(){
           // first snapshot, or nothing cached and no network: do not hang the UI
           await new Promise(function (res) {
             resolveFirst = res;
-            setTimeout(function () { try { res(); } catch (e) {} }, 8000);
+            setTimeout(function () { try { res(); } catch (e) {} }, 4000);
           });
+        }
+        if (stateCache === null) {
+          // live snapshot did not arrive (listener blocked or signed-out token):
+          // fall back to the gateway so the courier still sees the real day.
+          try {
+            var fb = await proxy("c140info", []);
+            if (fb && fb.ok) {
+              stateCache = {
+                email: m.email, courier: fb.courier, courierId: fb.courierId,
+                dayClosed: !!fb.dayClosed, visits: fb.visits || [], trips: [],
+                pkgTypes: fb.pkgTypes, pkg: fb.pkg, cash: fb.cash, settle: fb.settle,
+                hub: fb.hub, routeDefaults: fb.routeDefaults, feedback: fb.feedback,
+                altRequests: fb.altRequests
+              };
+            }
+          } catch (e) {}
         }
         const st = state();
         if (stateCache === null) st.noCache = true;   // shell shows a connection message, not "no visits"

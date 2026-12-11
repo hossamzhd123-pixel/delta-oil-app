@@ -1,6 +1,6 @@
 // App-shell cache only. Firestore/Auth traffic (googleapis, firestore, securetoken)
 // always goes to the network; the Firestore SDK handles its own offline queue.
-const SHELL = "delta-oil-courier-v2-r8";
+const SHELL = "delta-oil-courier-v2-r9";
 const ASSETS = ["./", "index.html", "adapter.js", "shell.js", "config.js", "manifest.webmanifest",
   "../12-icon-192.png", "../13-icon-512.png"];
 
