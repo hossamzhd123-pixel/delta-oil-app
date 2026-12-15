@@ -282,7 +282,7 @@ var t=setInterval(function(){
             if (fb && fb.ok) {
               stateCache = {
                 email: m.email, courier: fb.courier, courierId: fb.courierId,
-                dayClosed: !!fb.dayClosed, visits: fb.visits || [], trips: [],
+                dayClosed: !!fb.dayClosed, opDay: fb.opDay, dayZones: fb.dayZones, visits: fb.visits || [], trips: [],
                 pkgTypes: fb.pkgTypes, pkg: fb.pkg, cash: fb.cash, settle: fb.settle,
                 hub: fb.hub, routeDefaults: fb.routeDefaults, feedback: fb.feedback,
                 altRequests: fb.altRequests
