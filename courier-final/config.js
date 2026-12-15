@@ -11,7 +11,7 @@ window.FIREBASE_CONFIG = {
 window.GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbz80WVxigH1vcxfd46QwsqrT12-DPo5LK6snPzSIH8iVHmnnKhybR3IBW16Db4tORne/exec";
 
 // ---- notes152: the sales note for this client + the day's zone notes ----
-// The server sends the note as field 21 of each visit (sheet column AF) and the
+// The server sends the note as field 24 of each visit (sheet column AF) and the
 // zone notes of the zones this courier covers today as state.zoneNotes.
 (function(){
   var tries=0;
@@ -21,20 +21,18 @@ window.GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbz80WVxigH1vcxfd4
     if(!H){ if(tries>2400)clearInterval(t); return; }
     if(window.__notes152){clearInterval(t);return}
     try{
-      var helper='function __n152(p,v){var n=String((v&&v[24])||"").trim();if(!n)return;'
-        +'var d=document.createElement("div");d.style.cssText="margin:8px 0;padding:8px 10px;border-right:4px solid #c47f00;background:#fff8e6;color:#5c3d00;font:15px Arial;border-radius:6px;line-height:1.6";'
-        +'var b=document.createElement("b");b.textContent="ملاحظة: ";d.appendChild(b);var s=document.createElement("span");s.textContent=n;d.appendChild(s);if(p&&p.appendChild)p.appendChild(d);return d}'
-        +'function __z152(st){var z=(st&&st.zoneNotes)||[];if(!z.length)return;var m=document.getElementById("main");if(!m)return;'
-        +'var box=document.createElement("div");box.style.cssText="margin:10px 0;padding:10px 12px;border:1px solid #c47f00;background:#fff8e6;border-radius:8px";'
-        +'var h=document.createElement("b");h.textContent="ملاحظات المناطق النهاردة";box.appendChild(h);'
-        +'z.forEach(function(r){var p=document.createElement("div");p.style.cssText="margin-top:6px;color:#5c3d00";p.textContent=r.zone+": "+r.note;box.appendChild(p)});'
-        +'m.insertBefore(box,m.firstChild)}';
       var before=H;
-      H=H.replace('function render(s){busy(false);', helper+'function render(s){window.__z152done=0;busy(false);');
-      H=H.replace('add(a,"p",v[5]);','if(!window.__z152done){window.__z152done=1;__z152(s)}add(a,"p",v[5]);__n152(a,v);');
+      var helper='function __n152(p,v){var n=String((v&&v[24])||"").trim();if(!n)return;'
+        +'var d=document.createElement("div");d.className="note152";d.style.cssText="margin:8px 0;padding:8px 10px;border-right:4px solid #c47f00;background:#fff8e6;color:#5c3d00;font:15px Arial;border-radius:6px;line-height:1.6";'
+        +'var b=document.createElement("b");b.textContent="ملاحظة: ";d.appendChild(b);var s=document.createElement("span");s.textContent=n;d.appendChild(s);if(p&&p.appendChild)p.appendChild(d);return d}';
+      if(H.indexOf('__n152')<0) H=H.replace('function render(s){busy(false);', helper+'function render(s){busy(false);');
+      H=H.replace('add(a,"p",v[5]);','add(a,"p",v[5]);__n152(a,v);');
       H=H.replace("add(b,'small',v[16]||v[6]);","add(b,'small',v[16]||v[6]);if(v[24]){const _n=add(b,'small','ملاحظة: '+v[24]);_n.style.cssText='color:#8a4b00;font-weight:700';}");
       H=H.replace('box.append(nm);','box.append(nm);__n152(box,v);');
       H=H.replace("fld('ملاحظة التوزيع','DispatchNote','','area');","");
+      var zones="if(s.dayZones&&s.dayZones.length)h('p','منطقتك النهارده: '+s.dayZones.join('، '),box);";
+      var zoneBlock=zones+"if(s.zoneNotes&&s.zoneNotes.length){var zn=h('div',undefined,box,'card77');zn.style.cssText='border:1px solid #c47f00;background:#fff8e6;padding:10px 12px;border-radius:8px;margin:8px 0';var zb=document.createElement('b');zb.textContent='ملاحظات المناطق النهاردة';zn.appendChild(zb);s.zoneNotes.forEach(function(r){var zl=document.createElement('div');zl.style.cssText='margin-top:6px;color:#5c3d00';zl.textContent=r.zone+': '+r.note;zn.appendChild(zl)})}";
+      if(H.indexOf('ملاحظات المناطق النهاردة')<0) H=H.replace(zones,zoneBlock);
       if(H===before){window.__notes152=0;return}
       window.SHELL_HTML=H;window.__notes152=1;clearInterval(t);
     }catch(e){window.__notes152=0}
