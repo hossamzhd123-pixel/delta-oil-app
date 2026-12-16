@@ -40,3 +40,24 @@ window.GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbz80WVxigH1vcxfd4
     }catch(e){window.__notes152=0}
   },50);
 })();
+
+// ---- own153: the owner flag comes from the server payload (state.owner) ----
+// The courier shell used to compare the signed-in email to a hardcoded address.
+// Now the server decides (Settings OWNER_EMAILS) and sends owner in the state;
+// the shell reads window.__own, which render() sets from that payload.
+(function(){
+  var tries=0;
+  var t=setInterval(function(){
+    tries++;
+    var H=window.SHELL_HTML||'';
+    if(!H){ if(tries>2400)clearInterval(t); return; }
+    if(window.__own153){clearInterval(t);return}
+    try{
+      var before=H;
+      H=H.replace("if(em!=='hossamzhd123@gmail.com')return;","if(!window.__own)return;");
+      H=H.replace('function render(s){','function render(s){try{window.__own=!!(s&&s.owner);setTimeout(function(){try{if(window.__own&&typeof mount==="function")mount()}catch(e){}},0)}catch(e){}');
+      if(H===before){window.__own153=0;return}
+      window.SHELL_HTML=H;window.__own153=1;clearInterval(t);
+    }catch(e){window.__own153=0}
+  },50);
+})();
