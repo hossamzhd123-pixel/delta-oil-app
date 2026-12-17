@@ -117,6 +117,26 @@ var t=setInterval(function(){
       return me;
     }
 
+    // entry85: the gateway refuses every write until a recent "entry" exists for
+    // this courier (property ent85:<email>, set only by the entry85 action). The
+    // PWA never performed that step, so every save/trip was rejected with
+    // "Entry required" (shown as the access-denied message). Do it once per
+    // session, from the courier's own record, before the first write.
+    let entryDone = false;
+    async function ensureEntry() {
+      if (entryDone) return false;
+      entryDone = true;
+      try {
+        const m = await courierDoc();
+        const d = (m && m.doc) || {};
+        const name = String(d.name || "");
+        const phone = String(d.phone || d.courierPhone || "");
+        if (!name || !phone) return false;
+        const j = await proxyOnce("entry85", [name, phone], null);
+        return !!(j && j.ok === true);
+      } catch (e) { return false; }
+    }
+
     function startListeners(email) {
       if (listenersStarted) return;
       listenersStarted = true;
@@ -201,7 +221,7 @@ var t=setInterval(function(){
       return j;
     }
 
-    async function proxy(fn, args) {
+    async function proxyCore(fn, args) {
       if (!RID_FNS[fn]) { // exact old behavior for reads and non-rid calls
         const j = await proxyOnce(fn, args, null);
         if (!j || j.ok !== true) throw new Error(arOr((j && j.error) || "E"));
@@ -231,6 +251,17 @@ var t=setInterval(function(){
       }
     }
 
+    async function proxy(fn, args) {
+      try { return await proxyCore(fn, args); }
+      catch (e) {
+        const m = String((e && e.message) || "");
+        if (!/Entry required/.test(m) && m.indexOf("\u0627\u0644\u062d\u0633\u0627\u0628 \u0645\u0634 \u0645\u0633\u0645\u0648\u062d") < 0) throw e;
+        const ok = await ensureEntry();
+        if (!ok) throw e;
+        return await proxyCore(fn, args);
+      }
+    }
+
     const api = {
       // ---- gate surface (index.html) ----
       async session100(credential) {
@@ -238,6 +269,7 @@ var t=setInterval(function(){
         const cred = authMod.GoogleAuthProvider.credential(credential);
         const r = await authMod.signInWithCredential(auth, cred);
         await courierDoc(); // throws "not an authorized courier" before any UI opens
+        ensureEntry(); // entry85: needed before any write
         return { s: await r.user.getIdToken(), e: r.user.email || "" };
       },
       // iOS standalone fallback: phone + code (code set by Hossam) -> custom token.
@@ -252,10 +284,12 @@ var t=setInterval(function(){
         if (!j || !j.ok) throw new Error(j && j.error === "locked" ? "locked" : "bad_credentials");
         const r = await authMod.signInWithCustomToken(auth, j.token);
         const meD = await courierDoc();
+        ensureEntry(); // entry85: needed before any write
         return { s: await r.user.getIdToken(), e: (r.user.email || (await loginEmail())), n: (meD && meD.doc && meD.doc.name) || '' };
       },
       async appHtml85() {
         await courierDoc(); // gate: same denied behavior as the Apps Script gate
+        ensureEntry(); // entry85: needed before any write
         return window.SHELL_HTML;
       },
       async entry85(name, phone) {
@@ -266,6 +300,7 @@ var t=setInterval(function(){
       // ---- shell data surface ----
       async myVisits() {
         const m = await courierDoc();
+        ensureEntry(); // entry85: needed before any write
         startListeners(m.email);
         if (stateCache === null) {
           // first snapshot, or nothing cached and no network: do not hang the UI
