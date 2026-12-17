@@ -129,14 +129,13 @@ var t=setInterval(function(){
       try {
         const m = await courierDoc();
         const d = (m && m.doc) || {};
-        try { document.documentElement.setAttribute("data-ent85", "start:" + Object.keys(d).join(",")); } catch (e0) {}
         const name = String(d.name || "");
-        const phone = String(d.phone || d.courierPhone || "");
+        let phone = String(d.phone || d.courierPhone || "");
+        if (!phone) { try { phone = String(localStorage.getItem("cphone:" + String(m.email || "").toLowerCase()) || ""); } catch (e5) {} }
         if (!name || !phone) return false;
         const j = await proxyOnce("entry85", [name, phone], null);
-        try { document.documentElement.setAttribute("data-ent85", JSON.stringify({n: name ? 1 : 0, p: phone ? 1 : 0, j: j})); } catch (e3) {}
         return !!(j && j.ok === true);
-      } catch (e) { try { document.documentElement.setAttribute("data-ent85", "ERR:" + String((e && e.message) || e)); } catch (e4) {} return false; }
+      } catch (e) { return false; }
     }
 
     function startListeners(email) {
@@ -285,6 +284,7 @@ var t=setInterval(function(){
         try { j = await res.json(); } catch (e) {}
         if (!j || !j.ok) throw new Error(j && j.error === "locked" ? "locked" : "bad_credentials");
         const r = await authMod.signInWithCustomToken(auth, j.token);
+        try { localStorage.setItem("cphone:" + String((r.user && r.user.email) || "").toLowerCase(), String(phone || "")); } catch (e6) {}
         const meD = await courierDoc();
         ensureEntry(); // entry85: needed before any write
         return { s: await r.user.getIdToken(), e: (r.user.email || (await loginEmail())), n: (meD && meD.doc && meD.doc.name) || '' };
