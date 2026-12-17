@@ -129,12 +129,14 @@ var t=setInterval(function(){
       try {
         const m = await courierDoc();
         const d = (m && m.doc) || {};
+        try { document.documentElement.setAttribute("data-ent85", "start:" + Object.keys(d).join(",")); } catch (e0) {}
         const name = String(d.name || "");
         const phone = String(d.phone || d.courierPhone || "");
         if (!name || !phone) return false;
         const j = await proxyOnce("entry85", [name, phone], null);
+        try { document.documentElement.setAttribute("data-ent85", JSON.stringify({n: name ? 1 : 0, p: phone ? 1 : 0, j: j})); } catch (e3) {}
         return !!(j && j.ok === true);
-      } catch (e) { return false; }
+      } catch (e) { try { document.documentElement.setAttribute("data-ent85", "ERR:" + String((e && e.message) || e)); } catch (e4) {} return false; }
     }
 
     function startListeners(email) {
