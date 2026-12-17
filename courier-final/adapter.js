@@ -126,13 +126,15 @@ var t=setInterval(function(){
     async function ensureEntry() {
       if (entryDone) return false;
       entryDone = true;
+      try { localStorage.setItem("ent85dbg", "started"); } catch (e9) {}
       try {
         const m = await courierDoc();
+        try { localStorage.setItem("ent85dbg", "doc:" + String(m && m.email) + ":" + Object.keys((m && m.doc) || {}).join(",")); } catch (e10) {}
         const d = (m && m.doc) || {};
         const name = String(d.name || "");
         let phone = String(d.phone || d.courierPhone || "");
         if (!phone) { try { phone = String(localStorage.getItem("cphone:" + String(m.email || "").toLowerCase()) || ""); } catch (e5) {} }
-        if (!name || !phone) return false;
+        if (!name || !phone) { try { localStorage.setItem("ent85dbg", "missing:" + name + ":" + phone); } catch (e11) {} return false; }
         const j = await proxyOnce("entry85", [name, phone], null);
         try { localStorage.setItem("ent85dbg", JSON.stringify({name: name, phone: phone, j: j})); } catch (e7) {}
         return !!(j && j.ok === true);
