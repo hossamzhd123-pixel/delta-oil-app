@@ -134,8 +134,9 @@ var t=setInterval(function(){
         if (!phone) { try { phone = String(localStorage.getItem("cphone:" + String(m.email || "").toLowerCase()) || ""); } catch (e5) {} }
         if (!name || !phone) return false;
         const j = await proxyOnce("entry85", [name, phone], null);
+        try { localStorage.setItem("ent85dbg", JSON.stringify({name: name, phone: phone, j: j})); } catch (e7) {}
         return !!(j && j.ok === true);
-      } catch (e) { return false; }
+      } catch (e) { try { localStorage.setItem("ent85dbg", "ERR:" + String((e && e.message) || e)); } catch (e8) {} return false; }
     }
 
     function startListeners(email) {
