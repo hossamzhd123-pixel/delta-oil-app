@@ -173,7 +173,7 @@ var t=setInterval(function(){
     // Write fns get a per-action request id (rid). The gateway dedupes by rid,
     // so retrying the SAME rid after a network/BUSY failure can never re-run
     // the write. While retrying, a small "قيد الإرسال…" banner shows.
-    const RID_FNS = { courierAddCustomer: 1, result: 1, noresult69: 1, feedback68: 1, cash77: 1, pkg79: 1, setCustomerType65: 1, altreq70: 1, tripAction: 1, pin76: 1, c140: 1 };
+    const RID_FNS = { result: 1, noresult69: 1, feedback68: 1, cash77: 1, pkg79: 1, setCustomerType65: 1, altreq70: 1, tripAction: 1, pin76: 1, c140: 1 };
 
     function newRid() {
       const c = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
@@ -334,7 +334,6 @@ var t=setInterval(function(){
 
       // writes: all proxied; the receiver's own response (state or result object)
       // is handed to the shell's success handler unchanged.
-      async courierAddCustomer(x) { return proxy("courierAddCustomer", [x]); },
       async result(x) { return proxy("result", [x]); },
       async noresult69(x) { return proxy("noresult69", [x]); },
       async feedback68(x) { return proxy("feedback68", [x]); },
