@@ -146,7 +146,7 @@ var t=setInterval(function(){
       // byte-identical data: visits rows, trips, pkgTypes, pkg/cash/settle maps.
       fsMod.onSnapshot(fsMod.doc(db, "states", email), function (d) {
         if (d.exists() && d.data().json) {
-          try { stateCache = JSON.parse(d.data().json); } catch (e) {}
+          try { const next=JSON.parse(d.data().json);const changed=JSON.stringify(stateCache)!==JSON.stringify(next);stateCache=next;if(changed)window.dispatchEvent(new Event("courier:state-changed")); } catch (e) {}
         }
         if (resolveFirst) { resolveFirst(); resolveFirst = null; }
       }, function () { if (resolveFirst) { resolveFirst(); resolveFirst = null; } });
