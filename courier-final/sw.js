@@ -1,7 +1,7 @@
 // App-shell cache only. Firestore/Auth traffic (googleapis, firestore, securetoken)
 // always goes to the network; the Firestore SDK handles its own offline queue.
-const SHELL = "delta-oil-courier-final-r22intake";
-const ASSETS = ["./", "index.html", "adapter.js?v=r22intake", "shellapp.js?v=r22intake", "config.js", "manifest.webmanifest",
+const SHELL = "delta-oil-courier-final-r23intake";
+const ASSETS = ["./", "index.html", "adapter.js?v=r22intake", "shellapp.js?v=r23intake", "config.js", "manifest.webmanifest",
   "../12-icon-192.png", "../13-icon-512.png"];
 
 self.addEventListener("install", (e) => {
