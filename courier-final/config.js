@@ -106,7 +106,7 @@ window.GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbz80WVxigH1vcxfd4
       var em = document.createElement('p'); em.textContent = 'مفيش زيارات في اليوم ده.'; em.style.cssText = 'color:#6b7280';
       o.appendChild(em); document.body.appendChild(o); return;
     }
-    var tb = document.createElement('table'); tb.style.cssText = 'width:100%;border-collapse:collapse;margin-top:8px';
+    var tb = document.createElement('table'); tb.style.cssText = 'width:100%;min-width:560px;border-collapse:collapse;margin-top:8px';
     var hr = document.createElement('tr');
     ['#', 'العميل', 'الحي', 'الحالة', 'متوقع', 'مسجل', 'الفرق', 'السبب', 'الفاتورة'].forEach(function (txt) {
       var th = document.createElement('th'); th.textContent = txt;
@@ -124,7 +124,7 @@ window.GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbz80WVxigH1vcxfd4
       if (r.receipt) { var a2 = document.createElement('a'); a2.href = r.receipt; a2.target = '_blank'; a2.rel = 'noopener'; a2.textContent = 'فتح'; tdr.appendChild(a2); } else { tdr.textContent = '—'; }
       tr.appendChild(tdr); tb.appendChild(tr);
     });
-    o.appendChild(tb); document.body.appendChild(o);
+    var wr=document.createElement('div');wr.style.cssText='overflow-x:auto;-webkit-overflow-scrolling:touch';wr.appendChild(tb);o.appendChild(wr);document.body.appendChild(o);
   };
   var ANCHOR = "if(nx)h('div','زيارات قادمة معلّقة: '+nx,pc);";
   var ADD = ANCHOR
