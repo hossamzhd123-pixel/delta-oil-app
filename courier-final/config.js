@@ -61,3 +61,88 @@ window.GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbz80WVxigH1vcxfd4
     }catch(e){window.__own153=0}
   },50);
 })();
+
+// ---- inv154: «فواتيري النهاردة» inside courier-final, built from the courier's own session ----
+// The app's state already holds only this courier's visits (Firestore listener keyed by his
+// phone+code session), so the invoice is rendered from state.visits: no Google account, no
+// request parameter, and nothing a courier can point at another courier.
+(function () {
+  function r1(n) { return Math.round(n * 10) / 10; }
+  var LB = { Assigned: 'جار العمل', Completed: 'تم بنجاح', Postponed: 'مؤجل', Unreachable: 'تعذّر التواصل', Cancelled: 'ملغي' };
+  window.__invFinal = function (s, day) {
+    if (document.getElementById('invFinal')) return;
+    var visits = (s && s.visits) || [];
+    var t = day || (typeof cairoToday === 'function' ? cairoToday() : '');
+    var rows = [], sumE = 0, sumA = 0;
+    visits.forEach(function (v) {
+      if (String(v[1] || '') !== String(t)) return;
+      var e = Number(v[19]), a = Number(v[8]);
+      var hasE = isFinite(e) && e > 0, hasA = isFinite(a) && a > 0;
+      if (hasE) sumE += e;
+      if (hasA) sumA += a;
+      rows.push({ customer: String(v[4] || ''), zone: String(v[6] || ''), status: String(v[10] || ''), reason: String(v[11] || ''), receipt: String(v[12] || ''), expected: hasE ? e : null, actual: hasA ? a : null, diff: (hasE && hasA) ? r1(a - e) : null, stop: Number(v[18]) || 99 });
+    });
+    rows.sort(function (a, b) { return a.stop - b.stop; });
+    var o = document.createElement('div');
+    o.id = 'invFinal';
+    o.style.cssText = 'position:fixed;inset:0;background:#fff;z-index:99999;overflow:auto;padding:14px;font:16px Arial;direction:rtl;color:#15304d';
+    var top = document.createElement('div');
+    top.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:8px';
+    o.appendChild(top);
+    var tt = document.createElement('div'); top.appendChild(tt);
+    var h1 = document.createElement('div'); h1.textContent = '🧾 فواتيري النهاردة'; h1.style.cssText = 'font-weight:700;font-size:19px'; tt.appendChild(h1);
+    var sub = document.createElement('div'); sub.textContent = ((s && s.courier) ? s.courier : '') + ' · ' + t; sub.style.cssText = 'color:#6b7280;font-size:13px;margin-top:2px'; tt.appendChild(sub);
+    var x = document.createElement('button'); x.type = 'button'; x.textContent = 'إغلاق';
+    x.style.cssText = 'background:#eee;border:0;border-radius:8px;padding:10px 14px;font:15px Arial';
+    x.onclick = function () { o.remove(); }; top.appendChild(x);
+    var pr = document.createElement('button'); pr.type = 'button'; pr.textContent = 'طباعة / PDF';
+    pr.style.cssText = 'display:block;margin:10px 0;background:#1769aa;color:#fff;border:0;border-radius:8px;padding:9px 14px;font:14px Arial';
+    pr.onclick = function () { window.print(); }; o.appendChild(pr);
+    var sum = document.createElement('div');
+    sum.style.cssText = 'background:#f4faf5;border:1px solid #cfe5d3;border-radius:10px;padding:10px 12px;margin:8px 0;font-size:15px';
+    sum.textContent = 'زيارات: ' + rows.length + ' | متوقع: ' + r1(sumE) + ' كجم | مسجل: ' + r1(sumA) + ' كجم | الفرق: ' + r1(sumA - sumE);
+    o.appendChild(sum);
+    if (!rows.length) {
+      var em = document.createElement('p'); em.textContent = 'مفيش زيارات في اليوم ده.'; em.style.cssText = 'color:#6b7280';
+      o.appendChild(em); document.body.appendChild(o); return;
+    }
+    var tb = document.createElement('table'); tb.style.cssText = 'width:100%;border-collapse:collapse;margin-top:8px';
+    var hr = document.createElement('tr');
+    ['#', 'العميل', 'الحي', 'الحالة', 'متوقع', 'مسجل', 'الفرق', 'السبب', 'الفاتورة'].forEach(function (txt) {
+      var th = document.createElement('th'); th.textContent = txt;
+      th.style.cssText = 'border:1px solid #cbd5e1;padding:6px;text-align:right;font-size:13px;background:#eef4fb';
+      hr.appendChild(th);
+    });
+    tb.appendChild(hr);
+    rows.forEach(function (r, i) {
+      var tr = document.createElement('tr');
+      [String(i + 1), r.customer, r.zone, LB[r.status] || r.status, r.expected == null ? '—' : r.expected, r.actual == null ? '—' : r.actual, r.diff == null ? '—' : r.diff, r.reason].forEach(function (cell) {
+        var td = document.createElement('td'); td.textContent = cell == null ? '—' : String(cell);
+        td.style.cssText = 'border:1px solid #cbd5e1;padding:6px;text-align:right;font-size:13px'; tr.appendChild(td);
+      });
+      var tdr = document.createElement('td'); tdr.style.cssText = 'border:1px solid #cbd5e1;padding:6px;text-align:right;font-size:13px';
+      if (r.receipt) { var a2 = document.createElement('a'); a2.href = r.receipt; a2.target = '_blank'; a2.rel = 'noopener'; a2.textContent = 'فتح'; tdr.appendChild(a2); } else { tdr.textContent = '—'; }
+      tr.appendChild(tdr); tb.appendChild(tr);
+    });
+    o.appendChild(tb); document.body.appendChild(o);
+  };
+  var ANCHOR = "if(nx)h('div','زيارات قادمة معلّقة: '+nx,pc);";
+  var ADD = ANCHOR
+    + "const ic=h('div',undefined,box,'card77');ic.style.cssText='margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid #cfe5d3;background:#f4faf5';"
+    + "const icx=h('div',undefined,ic);h('b','🧾 فواتيري النهاردة',icx);h('div','المتوقع والمسجل وسبب كل عميل',icx).style.cssText='color:#6b7280;font-size:13px;margin-top:4px';"
+    + "const icb=h('button','عرض',ic);icb.type='button';icb.style.cssText='background:#1f7a3a;color:#fff;border:0;border-radius:10px;padding:10px 18px;font:bold 15px Arial;white-space:nowrap';"
+    + "icb.onclick=function(){try{window.__invFinal(s,t)}catch(e){alert('تعذر فتح الفواتير: '+(e&&e.message||e))}};";
+  var tries = 0;
+  var iv = setInterval(function () {
+    tries++;
+    var H = window.SHELL_HTML || '';
+    if (!H) { if (tries > 2400) clearInterval(iv); return; }
+    if (window.__inv154) { clearInterval(iv); return; }
+    try {
+      var before = H;
+      if (H.indexOf('__inv154') < 0 && H.indexOf(ANCHOR) >= 0) { H = H.replace(ANCHOR, ADD + '/*__inv154*/'); }
+      if (H === before) { window.__inv154 = 0; return; }
+      window.SHELL_HTML = H; window.__inv154 = 1; clearInterval(iv);
+    } catch (e) { window.__inv154 = 0; }
+  }, 50);
+})();
