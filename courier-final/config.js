@@ -93,10 +93,10 @@ window.GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbz80WVxigH1vcxfd4
     var h1 = document.createElement('div'); h1.textContent = '🧾 فواتيري النهاردة'; h1.style.cssText = 'font-weight:700;font-size:19px'; tt.appendChild(h1);
     var sub = document.createElement('div'); sub.textContent = ((s && s.courier) ? s.courier : '') + ' · ' + t; sub.style.cssText = 'color:#6b7280;font-size:13px;margin-top:2px'; tt.appendChild(sub);
     var x = document.createElement('button'); x.type = 'button'; x.textContent = 'إغلاق';
-    x.style.cssText = 'background:#eee;border:0;border-radius:8px;padding:10px 14px;font:15px Arial';
+    x.style.cssText = 'background:#eee;border:0;border-radius:8px;padding:10px 14px;font:15px Arial;width:auto;flex:0 0 auto';
     x.onclick = function () { o.remove(); }; top.appendChild(x);
     var pr = document.createElement('button'); pr.type = 'button'; pr.textContent = 'طباعة / PDF';
-    pr.style.cssText = 'display:block;margin:10px 0;background:#1769aa;color:#fff;border:0;border-radius:8px;padding:9px 14px;font:14px Arial';
+    pr.style.cssText = 'display:inline-block;width:auto;margin:10px 0;background:#1769aa;color:#fff;border:0;border-radius:8px;padding:9px 14px;font:14px Arial';
     pr.onclick = function () { window.print(); }; o.appendChild(pr);
     var sum = document.createElement('div');
     sum.style.cssText = 'background:#f4faf5;border:1px solid #cfe5d3;border-radius:10px;padding:10px 12px;margin:8px 0;font-size:15px';
