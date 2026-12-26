@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Delta Oil | توزيع المناطق</title>
+<style>
+:root{
+  --green:#1f6f43; --green-dark:#154c2e; --green-light:#e8f3ec;
+  --amber:#e8a33d; --ink:#16241c; --muted:#5d6f64; --line:#dbe6df;
+  --bg:#f5f8f6; --card:#ffffff; --danger:#b42318; --ok:#1a7f37;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:"Segoe UI",Tahoma,"Noto Kufi Arabic",system-ui,-apple-system,sans-serif;
+  background:var(--bg); color:var(--ink); line-height:1.6; font-size:15px;
+}
+header{
+  background:linear-gradient(135deg,var(--green) 0%,var(--green-dark) 100%);
+  color:#fff; padding:18px 20px; display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+}
+header .logo{
+  width:42px;height:42px;border-radius:12px;background:rgba(255,255,255,.15);
+  display:flex;align-items:center;justify-content:center;font-size:22px;flex:0 0 auto;
+}
+header h1{font-size:19px;margin:0;font-weight:700;letter-spacing:.2px}
+header .sub{font-size:12.5px;opacity:.85;margin-top:2px}
+header .spacer{flex:1}
+.lang-btn{
+  background:rgba(255,255,255,.16); color:#fff; border:1px solid rgba(255,255,255,.35);
+  padding:7px 14px; border-radius:999px; cursor:pointer; font-size:13px; font-family:inherit;
+}
+.lang-btn:hover{background:rgba(255,255,255,.26)}
+main{max-width:1180px;margin:0 auto;padding:18px 16px 70px}
+.card{
+  background:var(--card); border:1px solid var(--line); border-radius:14px;
+  padding:16px; margin-bottom:16px; box-shadow:0 1px 2px rgba(22,36,28,.04);
+}
+.card h2{
+  font-size:15.5px; margin:0 0 4px; display:flex; align-items:center; gap:8px;
+}
+.card h2 .num{
+  width:22px;height:22px;border-radius:7px;background:var(--green-light);color:var(--green);
+  display:inline-flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:700;
+}
+.hint{font-size:12.5px;color:var(--muted);margin:2px 0 12px}
+textarea,input,select{
+  font-family:inherit;font-size:14px;color:var(--ink);
+  border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:#fff;width:100%;
+}
+textarea{min-height:150px;resize:vertical;line-height:1.7}
+textarea:focus,input:focus,select:focus{outline:2px solid rgba(31,111,67,.25);border-color:var(--green)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grow{flex:1;min-width:140px}
+button{
+  font-family:inherit;font-size:14px;border-radius:10px;border:1px solid transparent;
+  padding:9px 16px;cursor:pointer;background:var(--green);color:#fff;font-weight:600;
+}
+button:hover{background:var(--green-dark)}
+button.ghost{background:#fff;color:var(--green);border-color:var(--green)}
+button.ghost:hover{background:var(--green-light)}
+button.amber{background:var(--amber);color:#3a2a08}
+button.amber:hover{filter:brightness(.95)}
+button.mini{padding:5px 10px;font-size:12.5px;border-radius:8px}
+button:disabled{opacity:.55;cursor:not-allowed}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{padding:8px 9px;text-align:right;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--green-light);color:var(--green-dark);font-weight:700;font-size:12.5px;white-space:nowrap}
+tbody tr:hover{background:#fafcfb}
+td select{padding:5px 8px;font-size:13px;border-radius:8px}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600}
+.pill.ok{background:#e7f5ec;color:var(--ok)}
+.pill.no{background:#fdecea;color:var(--danger)}
+.pill.warn{background:#fdf3e3;color:#8a5a12}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 4px}
+.stat{background:var(--green-light);border-radius:12px;padding:10px 12px}
+.stat b{display:block;font-size:20px;color:var(--green-dark)}
+.stat span{font-size:12.5px;color:var(--muted)}
+.courier-row{display:grid;grid-template-columns:1.3fr 1fr 1fr auto;gap:8px;margin-bottom:8px;align-items:center}
+.courier-row input{font-size:13.5px}
+.empty{color:var(--muted);font-size:13px;padding:14px 4px;text-align:center}
+.tablewrap{overflow:auto;max-height:520px;border:1px solid var(--line);border-radius:10px}
+.tablewrap table{margin:0}
+.toast{
+  position:fixed;inset-inline-start:50%;transform:translateX(-50%);bottom:26px;
+  background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-size:13.5px;
+  opacity:0;pointer-events:none;transition:opacity .25s;z-index:50;
+}
+.toast.show{opacity:.95}
+@media(max-width:720px){
+  .courier-row{grid-template-columns:1fr 1fr;gap:6px}
+  .courier-row input:nth-child(3){grid-column:1/-1}
+  header h1{font-size:16px}
+  main{padding:12px 10px 60px}
+  .card{padding:13px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">🛢️</div>
+  <div>
+    <h1 data-ar="دلتا أويل — توزيع المناطق" data-en="Delta Oil — Area Distribution">دلتا أويل — توزيع المناطق</h1>
+    <div class="sub" data-ar="الصق اللوكيشنات، حدّد المناديب ومناطقهم، واطلع الجدول جاهز للصق" data-en="Paste locations, set couriers and their areas, get a ready-to-paste table">الصق اللوكيشنات، حدّد المناديب ومناطقهم، واطلع الجدول جاهز للصق</div>
+  </div>
+  <div class="spacer"></div>
+  <button class="lang-btn" id="langBtn" onclick="toggleLang()">English</button>
+</header>
+
+<main>
+  <section class="card">
+    <h2><span class="num">1</span><span data-ar="اللوكيشنات" data-en="Locations">اللوكيشنات</span></h2>
+    <p class="hint" data-ar="كل سطر عنوان واحد. أو الصق جدول: العميل ← العنوان ← الموبايل (مفصول بـ Tab أو فاصلة)." data-en="One address per line. Or paste a table: customer → address → phone (tab or comma separated).">كل سطر عنوان واحد. أو الصق جدول: العميل ← العنوان ← الموبايل (مفصول بـ Tab أو فاصلة).</p>
+    <textarea id="locInput" placeholder="مثال:&#10;أحمد محمد&#9;شارع الهرم، الجيزة&#9;01012345678&#10;شارع فيصل، الجيزة&#9;01198765432"></textarea>
+    <div class="row" style="margin-top:10px">
+      <button onclick="run()" data-ar="وزّع" data-en="Distribute">وزّع</button>
+      <button class="ghost" onclick="clearAll()" data-ar="مسح الكل" data-en="Clear all">مسح الكل</button>
+      <span class="hint" id="locCount" style="margin:0"></span>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">2</span><span data-ar="المناديب ومناطقهم" data-en="Couriers and their areas">المناديب ومناطقهم</span></h2>
+    <p class="hint" data-ar="اكتب منطقة كل مندوب. أي لوكيشن فيه اسم المنطقة هيتوزّع عليه. لو أكتر من مندوب في نفس المنطقة، التوزيع بيعدل بينهم." data-en="Type each courier's area. Any location containing the area name goes to him. If several couriers share an area, work is balanced between them.">اكتب منطقة كل مندوب. أي لوكيشن فيه اسم المنطقة هيتوزّع عليه. لو أكتر من مندوب في نفس المنطقة، التوزيع بيعدل بينهم.</p>
+    <div id="courierList"></div>
+    <button class="ghost mini" onclick="addCourier()" data-ar="+ مندوب" data-en="+ Courier">+ مندوب</button>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">3</span><span data-ar="النتيجة" data-en="Result">النتيجة</span></h2>
+    <div class="stats" id="stats"></div>
+    <div class="row" style="margin:10px 0 12px">
+      <button class="amber" onclick="copyTable()" data-ar="نسخ الجدول" data-en="Copy table">نسخ الجدول</button>
+      <span class="hint" style="margin:0" data-ar="بينسخ: العميل | العنوان | الموبايل | موبايل المندوب — جاهز للصق في «عملاء اليوم»" data-en="Copies: customer | address | phone | courier phone — ready to paste into the daily customers tab">بينسخ: العميل | العنوان | الموبايل | موبايل المندوب — جاهز للصق في «عملاء اليوم»</span>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr>
+            <th data-ar="#" data-en="#">#</th>
+            <th data-ar="العميل" data-en="Customer">العميل</th>
+            <th data-ar="العنوان" data-en="Address">العنوان</th>
+            <th data-ar="الموبايل" data-en="Phone">الموبايل</th>
+            <th data-ar="المندوب" data-en="Courier">المندوب</th>
+            <th data-ar="موبايل المندوب" data-en="Courier phone">موبايل المندوب</th>
+            <th data-ar="الحالة" data-en="Status">الحالة</th>
+          </tr>
+        </thead>
+        <tbody id="resultBody"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+var LANG = 'ar';
+var STORE = 'deltaOilDistribute.v1';
+var state = { locations: [], couriers: [], overrides: {}, assigned: [] };
+
+function $(id){ return document.getElementById(id); }
+function t(ar, en){ return LANG === 'ar' ? ar : en; }
+
+function toggleLang(){
+  LANG = (LANG === 'ar') ? 'en' : 'ar';
+  document.documentElement.lang = LANG;
+  document.documentElement.dir = (LANG === 'ar') ? 'rtl' : 'ltr';
+  $('langBtn').textContent = (LANG === 'ar') ? 'English' : 'العربية';
+  document.querySelectorAll('[data-ar]').forEach(function(el){
+    el.textContent = (LANG === 'ar') ? el.getAttribute('data-ar') : el.getAttribute('data-en');
+  });
+  renderAll();
+  save();
+}
+
+function norm(s){
+  s = String(s == null ? '' : s).toLowerCase();
+  s = s.replace(/[\u064B-\u0652\u0670\u0640]/g, '');
+  s = s.replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي');
+  s = s.replace(/[٠-٩]/g, function(c){ return String(c.charCodeAt(0) - 0x0660); });
+  s = s.replace(/[^\p{L}\p{N}]+/gu, ' ');
+  return s.replace(/\s+/g, ' ').trim();
+}
+
+function splitAreas(areaText){
+  return String(areaText || '').split(/[،,\/|]+/).map(norm).filter(function(x){ return x.length > 1; });
+}
+
+function parseLocations(text){
+  var out = [];
+  String(text || '').split(/\r?\n/).forEach(function(line){
+    if (!line.trim()) return;
+    var parts = line.split(/\t|,{1}(?![^"]*")|;|\s{2,}/).map(function(p){ return p.trim(); }).filter(function(p){ return p !== ''; });
+    var name = '', address = '', phone = '';
+    if (parts.length >= 2){
+      var phoneIdx = -1;
+      for (var i = 0; i < parts.length; i++){
+        if (/^[0-9+\-\s]{8,}$/.test(parts[i])) { phoneIdx = i; break; }
+      }
+      if (phoneIdx === 0){
+        phone = parts[0];
+        address = parts.slice(1).join(' ');
+      } else if (phoneIdx > 0){
+        phone = parts[phoneIdx];
+        address = parts[phoneIdx - 1] || '';
+        name = parts.slice(0, phoneIdx - 1).join(' ');
+        if (phoneIdx < parts.length - 1){
+          address = (address + ' ' + parts.slice(phoneIdx + 1).join(' ')).trim();
+        }
+        if (!address){ address = name; name = ''; }
+      } else {
+        name = parts[0];
+        address = parts.slice(1).join(' ');
+        if (!address){ address = name; name = ''; }
+      }
+    } else {
+      address = parts[0] || line.trim();
+    }
+    out.push({ name: name, address: address, phone: phone });
+  });
+  return out;
+}
+
+function courierKey(c){ return norm(c.name) + '|' + norm(c.phone); }
+
+function matchCourier(loc, couriers, load){
+  var addr = norm(loc.address);
+  var best = null, bestLen = 0, candidates = [];
+  couriers.forEach(function(c){
+    if (!c.name.trim()) return;
+    var areas = splitAreas(c.area);
+    var hitLen = 0;
+    areas.forEach(function(a){
+      if (addr.indexOf(a) >= 0 && a.length > hitLen) hitLen = a.length;
+    });
+    if (hitLen > 0){
+      if (hitLen > bestLen){ bestLen = hitLen; candidates = [c]; }
+      else if (hitLen === bestLen) candidates.push(c);
+    }
+  });
+  if (!candidates.length) return { courier: null, reason: t('مفيش منطقة مطابقة مع العنوان', 'No courier area matches this address') };
+  candidates.sort(function(a, b){
+    var la = load[courierKey(a)] || 0, lb = load[courierKey(b)] || 0;
+    return la - lb;
+  });
+  return { courier: candidates[0], reason: '' };
+}
+
+function run(){
+  state.locations = parseLocations($('locInput').value);
+  var load = {};
+  state.couriers.forEach(function(c){ load[courierKey(c)] = 0; });
+  var rows = [];
+  state.locations.forEach(function(loc, idx){
+    var key = 'L' + idx;
+    var res = matchCourier(loc, state.couriers, load);
+    var manual = state.overrides[key];
+    var courier = res.courier, reason = res.reason;
+    if (manual){
+      var mc = state.couriers.filter(function(c){ return courierKey(c) === manual; })[0];
+      if (mc){ courier = mc; reason = ''; }
+    }
+    if (courier) load[courierKey(courier)] = (load[courierKey(courier)] || 0) + 1;
+    rows.push({ idx: idx, key: key, loc: loc, courier: courier, reason: reason });
+  });
+  state.assigned = rows;
+  renderAll();
+  save();
+}
+
+function renderCouriers(){
+  var host = $('courierList');
+  host.innerHTML = '';
+  if (!state.couriers.length){
+    host.innerHTML = '<div class="empty">' + t('مفيش مناديب لسه — اضغط «+ مندوب»', 'No couriers yet — press "+ Courier"') + '</div>';
+    return;
+  }
+  state.couriers.forEach(function(c, i){
+    var row = document.createElement('div');
+    row.className = 'courier-row';
+    var name = document.createElement('input');
+    name.placeholder = t('اسم المندوب', 'Courier name');
+    name.value = c.name;
+    name.oninput = function(){ state.couriers[i].name = this.value; save(); };
+    var phone = document.createElement('input');
+    phone.placeholder = t('الموبايل', 'Phone');
+    phone.value = c.phone;
+    phone.oninput = function(){ state.couriers[i].phone = this.value; save(); };
+    var area = document.createElement('input');
+    area.placeholder = t('المنطقة (مثال: الجيزة، فيصل)', 'Area (e.g. Giza, Faisal)');
+    area.value = c.area;
+    area.oninput = function(){ state.couriers[i].area = this.value; save(); };
+    var del = document.createElement('button');
+    del.className = 'ghost mini';
+    del.textContent = t('حذف', 'Remove');
+    del.onclick = function(){ state.couriers.splice(i, 1); save(); renderCouriers(); };
+    row.appendChild(name); row.appendChild(phone); row.appendChild(area); row.appendChild(del);
+    host.appendChild(row);
+  });
+}
+
+function addCourier(){
+  state.couriers.push({ name: '', phone: '', area: '' });
+  save();
+  renderCouriers();
+}
+
+function renderResult(){
+  var body = $('resultBody');
+  body.innerHTML = '';
+  if (!state.assigned.length){
+    body.innerHTML = '<tr><td colspan="7" class="empty">' + t('لسه مفيش نتيجة — الصق اللوكيشنات واضغط «وزّع»', 'No result yet — paste locations and press "Distribute"') + '</td></tr>';
+    renderStats();
+    return;
+  }
+  state.assigned.forEach(function(r){
+    var tr = document.createElement('tr');
+    var tdN = document.createElement('td'); tdN.textContent = r.idx + 1;
+    var tdName = document.createElement('td'); tdName.textContent = r.loc.name || '—';
+    var tdAddr = document.createElement('td'); tdAddr.textContent = r.loc.address;
+    var tdPhone = document.createElement('td'); tdPhone.textContent = r.loc.phone || '—';
+    var tdCourier = document.createElement('td');
+    var sel = document.createElement('select');
+    var opt0 = document.createElement('option');
+    opt0.value = '';
+    opt0.textContent = t('— اختيار يدوي —', '— manual —');
+    sel.appendChild(opt0);
+    state.couriers.forEach(function(c){
+      if (!c.name.trim()) return;
+      var o = document.createElement('option');
+      o.value = courierKey(c);
+      o.textContent = c.name;
+      if (r.courier && courierKey(r.courier) === courierKey(c)) o.selected = true;
+      sel.appendChild(o);
+    });
+    if (r.courier) sel.value = courierKey(r.courier);
+    sel.onchange = function(){
+      if (this.value) state.overrides[r.key] = this.value;
+      else delete state.overrides[r.key];
+      run();
+    };
+    tdCourier.appendChild(sel);
+    var tdCPhone = document.createElement('td');
+    tdCPhone.textContent = r.courier ? (r.courier.phone || '—') : '—';
+    var tdStatus = document.createElement('td');
+    var pill = document.createElement('span');
+    if (r.courier){ pill.className = 'pill ok'; pill.textContent = t('اتوزّع', 'Assigned'); }
+    else { pill.className = 'pill no'; pill.textContent = t('مستبعد', 'Excluded'); }
+    tdStatus.appendChild(pill);
+    if (!r.courier && r.reason){
+      var d = document.createElement('div');
+      d.style.fontSize = '11.5px'; d.style.color = 'var(--muted)'; d.style.marginTop = '2px';
+      d.textContent = r.reason;
+      tdStatus.appendChild(d);
+    }
+    [tdN, tdName, tdAddr, tdPhone, tdCourier, tdCPhone, tdStatus].forEach(function(td){ tr.appendChild(td); });
+    body.appendChild(tr);
+  });
+  renderStats();
+}
+
+function renderStats(){
+  var host = $('stats');
+  host.innerHTML = '';
+  var total = state.assigned.length;
+  var done = state.assigned.filter(function(r){ return !!r.courier; }).length;
+  var per = {};
+  state.assigned.forEach(function(r){
+    if (!r.courier) return;
+    var k = r.courier.name || '—';
+    per[k] = (per[k] || 0) + 1;
+  });
+  var cards = [
+    { n: total, label: t('كل اللوكيشنات', 'Total locations') },
+    { n: done, label: t('اتوزّعت', 'Assigned') },
+    { n: total - done, label: t('مستبعدة', 'Excluded') }
+  ];
+  Object.keys(per).forEach(function(k){ cards.push({ n: per[k], label: k }); });
+  cards.forEach(function(c){
+    var d = document.createElement('div');
+    d.className = 'stat';
+    var b = document.createElement('b'); b.textContent = c.n;
+    var s = document.createElement('span'); s.textContent = c.label;
+    d.appendChild(b); d.appendChild(s);
+    host.appendChild(d);
+  });
+}
+
+function renderAll(){ renderCouriers(); renderResult(); updateCount(); }
+
+function updateCount(){
+  var n = state.locations.length;
+  $('locCount').textContent = n ? (n + ' ' + t('لوكيشن', 'locations')) : '';
+}
+
+function copyTable(){
+  if (!state.assigned.length){ toast(t('مفيش جدول يتنسخ', 'Nothing to copy')); return; }
+  var lines = [['العميل', 'العنوان', 'الموبايل', 'موبايل المندوب'].join('\t')];
+  state.assigned.forEach(function(r){
+    if (!r.courier) return;
+    lines.push([r.loc.name || '', r.loc.address || '', r.loc.phone || '', r.courier.phone || ''].join('\t'));
+  });
+  var text = lines.join('\n');
+  var done = function(){ toast(t('اتنسخ ' + (lines.length - 1) + ' صف', 'Copied ' + (lines.length - 1) + ' rows')); };
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done).catch(function(){ fallbackCopy(text, done); });
+  } else fallbackCopy(text, done);
+}
+
+function fallbackCopy(text, done){
+  var ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); done(); } catch(e){ toast(t('مقدرتش أنسخ — علّم وانسخ يدوي', 'Copy failed — select manually')); }
+  document.body.removeChild(ta);
+}
+
+function toast(msg){
+  var el = $('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(el._t);
+  el._t = setTimeout(function(){ el.classList.remove('show'); }, 2200);
+}
+
+function save(){
+  try {
+    localStorage.setItem(STORE, JSON.stringify({
+      lang: LANG,
+      locations: state.locations,
+      couriers: state.couriers,
+      overrides: state.overrides,
+      input: $('locInput').value
+    }));
+  } catch(e){}
+}
+
+function load(){
+  try {
+    var raw = localStorage.getItem(STORE);
+    if (!raw) return;
+    var d = JSON.parse(raw);
+    if (d.lang === 'en'){ LANG = 'en'; document.documentElement.lang = 'en'; document.documentElement.dir = 'ltr'; $('langBtn').textContent = 'العربية'; }
+    document.querySelectorAll('[data-ar]').forEach(function(el){
+      el.textContent = (LANG === 'ar') ? el.getAttribute('data-ar') : el.getAttribute('data-en');
+    });
+    state.couriers = d.couriers || [];
+    state.overrides = d.overrides || {};
+    if (d.input) $('locInput').value = d.input;
+    state.locations = d.locations || [];
+    state.assigned = [];
+  } catch(e){}
+}
+
+function clearAll(){
+  state = { locations: [], couriers: state.couriers, overrides: {}, assigned: [] };
+  $('locInput').value = '';
+  save();
+  renderAll();
+}
+
+$('locInput').addEventListener('input', function(){ state.locations = parseLocations(this.value); updateCount(); save(); });
+
+load();
+if (!state.couriers.length){
+  state.couriers = [
+    { name: '', phone: '', area: '' },
+    { name: '', phone: '', area: '' },
+    { name: '', phone: '', area: '' }
+  ];
+}
+renderAll();
+if (state.locations.length) run();
+</script>
+</body>
+</html>
